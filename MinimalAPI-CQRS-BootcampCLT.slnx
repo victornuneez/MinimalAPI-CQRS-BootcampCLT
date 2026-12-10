@@ -1,6 +1,6 @@
 
 <Solution>
-  <Project Path="MinimalAPI.Api/MinimalAPI.Presentation.csproj" Id="fb7647ec-cd2f-4b10-98c7-279a917523fc" />
+  <Project Path="src/MinimalAPI.Presentation/MinimalAPI.Presentation.csproj" Id="fb7647ec-cd2f-4b10-98c7-279a917523fc"/>
   <Project Path="src/MinimalAPI.Application/MinimalAPI.Application.csproj" />
   <Project Path="src/MinimalAPI.Domain/MinimalAPI.Domain.csproj" />
   <Project Path="src/MinimalAPI.Infrastructure/MinimalAPI.Infrastructure.csproj" />
