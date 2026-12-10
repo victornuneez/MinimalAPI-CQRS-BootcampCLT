@@ -1,0 +1,5 @@
+Antes de crear proyectos debes conocer dos conceptos de Visual Studio:
+- Solution(.sln o .slnx) agrupa todos los proyectos de nuestra aplicacion.
+- Project(.csproj) Unidad de codigo que puede compilarse y tener sus propias dependencias.
+
+Nuestra solucion tendra 4 proyectos, una por cada capa de Clean Architecture.
