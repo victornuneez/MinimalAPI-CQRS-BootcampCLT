@@ -1,10 +1,11 @@
 using Scalar.AspNetCore;
-using MediatR;
 using Microsoft.EntityFrameworkCore;
 using MinimalAPI.Domain.Abstractions;
 using MinimalAPI.Infrastructure.Persistence;
 using MinimalAPI.Infrastructure.Repositories;
 using MinimalAPI.Application.Products.Commands.CreateProduct;
+using MinimalAPI.Application.Abstractions;
+using MinimalAPI.Presentation.EndPoints;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -31,6 +32,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 y reutilizala durante la misma peticion HTTP".
  */
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
+builder.Services.AddScoped<IProductReadRepository, ProductReadRepository>();
 
 
 // Esta configuracion le indica a MediatR que busque y registre todos los handlers que contiene la capa Application.
@@ -39,21 +41,13 @@ builder.Services.AddMediatR(cfg =>
     cfg.RegisterServicesFromAssemblyContaining<CreateProductCommandHandler>();
 });
 
+
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-app.MapPost("/v1/api/products", async (
-    CreateProductCommand command,
-    ISender sender,
-    CancellationToken ct) =>
-{
-    var product = await sender.Send(command, ct);
-
-    return TypedResults.Created($"/v1/api/products/{product.Id}", product);
-});
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
@@ -64,6 +58,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.MapProductsEndpoints();
 
 app.Run();
 
