@@ -7,6 +7,7 @@ using Microsoft.AspNetCore.Http.HttpResults;
 using MinimalAPI.Application.Products.Queries.GetProducts;
 using MinimalAPI.Presentation.Requests;
 using MinimalAPI.Application.Products.Commands.UpdateProduct;
+using MinimalAPI.Application.Products.Commands.PatchProduct;
 
 namespace MinimalAPI.Presentation.EndPoints
 {
@@ -73,6 +74,23 @@ namespace MinimalAPI.Presentation.EndPoints
             })
             .WithName("UpdateProduct")
             .WithSummary("Actualiza todos los datos editables de un producto");
+
+
+
+            group.MapPatch("/{id:int}", async Task<Results<Ok<ProductDto>, NotFound>> (int id, PatchProductRequestDto dto, ISender sender, CancellationToken ct) =>
+            {
+                var command = new PatchProductCommand(id, dto.Name, dto.Description, dto.Price, dto.Stock);
+                
+                var product = await sender.Send(command, ct);
+                if (product == null)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                return TypedResults.Ok(product);
+            })
+            .WithName("PatchProduct")
+            .WithSummary("Actualiza parcialmente un producto");
 
             return app;
         }
