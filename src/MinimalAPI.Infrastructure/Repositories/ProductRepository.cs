@@ -1,4 +1,5 @@
-﻿using MinimalAPI.Domain;
+﻿using Microsoft.EntityFrameworkCore;
+using MinimalAPI.Domain;
 using MinimalAPI.Domain.Abstractions;
 using MinimalAPI.Infrastructure.Persistence;
 
@@ -19,6 +20,17 @@ namespace MinimalAPI.Infrastructure.Repositories
         public void Add(Product product)
         {
             _context.Products.Add(product);
+        }
+
+        public async Task<Product?> GetByIdAsync(int id, CancellationToken ct)
+        {
+            return await _context.Products.FirstOrDefaultAsync(p => p.Id == id, ct);
+        }
+
+        public async Task<bool> ExistsByNameAsync(string name, int? excludeId, CancellationToken ct)
+        {
+            return await _context.Products.AnyAsync(p =>
+            p.Name.ToLower() == name.Trim().ToLower() && (excludeId == null || p.Id != excludeId), ct);
         }
 
 

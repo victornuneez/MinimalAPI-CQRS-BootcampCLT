@@ -5,6 +5,8 @@ using MinimalAPI.Application.Products.Dtos;
 using MinimalAPI.Application.Products.Queries.GetProductById;
 using Microsoft.AspNetCore.Http.HttpResults;
 using MinimalAPI.Application.Products.Queries.GetProducts;
+using MinimalAPI.Presentation.Requests;
+using MinimalAPI.Application.Products.Commands.UpdateProduct;
 
 namespace MinimalAPI.Presentation.EndPoints
 {
@@ -54,6 +56,23 @@ namespace MinimalAPI.Presentation.EndPoints
             })
             .WithName("GetProducts")
             .WithSummary("Obtiene todos los productos con un filtro opcional");
+
+
+
+            group.MapPut("/{id:int}", async Task<Results<Ok<ProductDto>, NotFound>>(int id, UpdateProductRequestDto dto, ISender sender, CancellationToken ct) =>
+            {
+                var command = new UpdateProductCommand(id,  dto.Name, dto.Description, dto.Price, dto.Stock);
+                
+                var product = await sender.Send(command, ct);
+                if(product == null)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                return TypedResults.Ok(product);
+            })
+            .WithName("UpdateProduct")
+            .WithSummary("Actualiza todos los datos editables de un producto");
 
             return app;
         }

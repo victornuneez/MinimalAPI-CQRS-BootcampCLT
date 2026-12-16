@@ -24,6 +24,11 @@ namespace MinimalAPI.Application.Products.Commands.CreateProduct
         {
             var product = new Product(command.Name, command.Description, command.Price, command.Stock);
 
+            if(await _repository.ExistsByNameAsync(product.Name, null, ct))
+            {
+                throw new ArgumentException("Ya existe un producto con ese nombre");
+            }
+
             _repository.Add(product);
 
             await _repository.SaveChangesAsync(ct);
