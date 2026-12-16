@@ -4,6 +4,7 @@ using MinimalAPI.Application.Products.Commands.CreateProduct;
 using MinimalAPI.Application.Products.Dtos;
 using MinimalAPI.Application.Products.Queries.GetProductById;
 using Microsoft.AspNetCore.Http.HttpResults;
+using MinimalAPI.Application.Products.Queries.GetProducts;
 
 namespace MinimalAPI.Presentation.EndPoints
 {
@@ -26,6 +27,7 @@ namespace MinimalAPI.Presentation.EndPoints
             .WithSummary("Crea un Producto");
 
             
+         
             group.MapGet("/{id:int}", async Task<Results<Ok<ProductDto>, NotFound>>(int id, ISender sender, CancellationToken ct) => 
             {
                 var product = await sender.Send(new GetProductByIdQuery(id), ct);
@@ -40,6 +42,18 @@ namespace MinimalAPI.Presentation.EndPoints
             })
             .WithName("GetProductById")
             .WithSummary("Obtiene un producto por su Id");
+
+
+            // ASP.NET busca el search en los parametros de consulta (Query String) al final de la URL despues del signo de interrogacion.
+            group.MapGet("/", async (string? search, ISender sender, CancellationToken ct) =>
+            {
+                var products = await sender.Send(new GetProductsQuery(search), ct);
+
+                return TypedResults.Ok(products);
+
+            })
+            .WithName("GetProducts")
+            .WithSummary("Obtiene todos los productos con un filtro opcional");
 
             return app;
         }

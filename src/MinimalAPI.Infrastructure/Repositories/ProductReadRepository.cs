@@ -24,5 +24,23 @@ namespace MinimalAPI.Infrastructure.Repositories
                 .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CreatedAt, p.UpdatedAt))
                 .FirstOrDefaultAsync(ct);
         }
+
+        public async Task<IReadOnlyList<ProductDto>> GetAllAsync(string? search, CancellationToken ct)
+        {
+            // Consulta base sin rastreador de cambios.
+            var query = _context.Products.AsNoTracking();
+
+            // Agrega una clausula Where a la consulta base si el usuario envio un filtro.
+            if(!string.IsNullOrWhiteSpace(search))
+            {
+                // Si no se reasigna la consulta esta no se guarda y no se ejecutaria la consulta.
+                query = query.Where(p => 
+                    p.Name.ToLower().Contains(search.Trim().ToLower()));
+            }
+
+            return await query
+                .OrderBy(p => p.Id)
+                .Select(p => new ProductDto(p.Id, p.Name, p.Description, p.Price, p.Stock, p.CreatedAt, p.UpdatedAt)).ToListAsync(ct);
+        }
     }
 }
