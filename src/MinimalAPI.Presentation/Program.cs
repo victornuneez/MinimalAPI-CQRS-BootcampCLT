@@ -1,17 +1,41 @@
-using Scalar.AspNetCore;
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
+using MinimalAPI.Application.Abstractions;
+using MinimalAPI.Application.Behaviors;
+using MinimalAPI.Application.Products.Commands.CreateProduct;
 using MinimalAPI.Domain.Abstractions;
 using MinimalAPI.Infrastructure.Persistence;
 using MinimalAPI.Infrastructure.Repositories;
-using MinimalAPI.Application.Products.Commands.CreateProduct;
-using MinimalAPI.Application.Abstractions;
 using MinimalAPI.Presentation.EndPoints;
-using FluentValidation;
-using MinimalAPI.Application.Behaviors;
 using MinimalAPI.Presentation.ExceptionHandling;
+using MinimalAPI.Presentation.Logging;
+using Scalar.AspNetCore;
+using Serilog;
 
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Configura Serilog como proveedor de registros de nuestra aplicacion.
+builder.Host.UseSerilog((context, logger) =>
+{
+    // Lee las configuraciones de Appsettings
+    logger.ReadFrom.Configuration(context.Configuration);
+    
+    // Agreaga una propiedad adicional a cada registro para identificar a nuestra aplicacion.
+    logger.Enrich.WithProperty("Application", "ProductsAPI");
+
+    // Establece la consola como destino de los logs.
+    logger.WriteTo.Console();
+
+    // Obtiene la direccion de Seq desde nuestra configuracion.
+    var seqUrl = context.Configuration["Seq:ServerUrl"];
+
+    if(!string.IsNullOrWhiteSpace(seqUrl))
+    {
+        // Configura el Sink encargado de enviar los logs al servidor Seq
+        logger.WriteTo.Seq(seqUrl);
+    }
+});
 
 // Obtenemos la cadena de conexion a la base de datos.
 // builder.Configuration: accede a las configuraciones de nuesta app.
@@ -58,6 +82,9 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
+
+// Activamos el middleware de registros de Serilog.
+app.UseProductsRequestLogging();
 
 // Activa el componente encargado de capturar las excepciones durante el procesamiento de las peticiones y las delega GlobalExceptionHandler.
 app.UseExceptionHandler();

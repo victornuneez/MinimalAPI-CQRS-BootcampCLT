@@ -1,8 +1,4 @@
 ﻿using Microsoft.AspNetCore.Diagnostics;
-using MediatR;
-
-using System.Text.RegularExpressions;
-using FluentValidation;
 using ValidationException = FluentValidation.ValidationException;
 
 namespace MinimalAPI.Presentation.ExceptionHandling
@@ -10,8 +6,18 @@ namespace MinimalAPI.Presentation.ExceptionHandling
     // Manejador global de errores que intercepta cualquier excepcion no controlada en la API y la transforma en una respuesta HTTP.
     public class GlobalExceptionHandler : IExceptionHandler
     {
+        // ILogger interfaz de ASP.NET Core que tiene los metodos para escribir mensajes en consola.
+        private readonly ILogger<GlobalExceptionHandler> _logger;
+
+
+        public GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger)
+        {
+            _logger = logger;
+        }
+
         public async ValueTask<bool> TryHandleAsync(HttpContext context, Exception exception, CancellationToken ct)
         {
+            // Maneja los errores de Fluent Validation.
             if(exception is ValidationException validationException)
             {
                 var errors = validationException.Errors
@@ -20,7 +26,11 @@ namespace MinimalAPI.Presentation.ExceptionHandling
                         group => group.Key,
                         group => group.Select(error => error.ErrorMessage).ToArray()
                     );
+
+                // Anota un aviso cada vez que un usuario envia datos mal escritos, apuntando exactamente cuantos campos fallaron.
+                _logger.LogWarning("Solicitud invalida. Propiedades con errores: {PropertyCount}", errors.Count);
                 
+
                 await TypedResults.ValidationProblem(errors)
                     .ExecuteAsync(context);
 
@@ -34,6 +44,24 @@ namespace MinimalAPI.Presentation.ExceptionHandling
                 BadHttpRequestException error => error.StatusCode,
                 _ => StatusCodes.Status500InternalServerError
             };
+
+            // Registrar la excepción según su gravedad.
+            if (statusCode >= 500)
+            {
+                _logger.LogError(
+                    exception,
+                    "Error interno. Código HTTP: {StatusCode}",
+                    statusCode
+                );
+            }
+            else
+            {
+                _logger.LogWarning(
+                    "Excepción {ExceptionType}. Código HTTP: {StatusCode}",
+                    exception.GetType().Name,
+                    statusCode
+                );
+            }
 
             // Decide si mostrar el mensaje de error al cliente. (Muestra solo los errores de validacion creados por nosotros)
             var detail = exception is ArgumentException
