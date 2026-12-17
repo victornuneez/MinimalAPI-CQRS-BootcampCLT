@@ -10,7 +10,7 @@ namespace MinimalAPI.Domain.Abstractions
 
         Task<bool> ExistsByNameAsync(string name, int? excludeId, CancellationToken ct);
 
-        //void Remove(Product product);
+        void Remove(Product product);
 
         Task SaveChangesAsync(CancellationToken ct);
 

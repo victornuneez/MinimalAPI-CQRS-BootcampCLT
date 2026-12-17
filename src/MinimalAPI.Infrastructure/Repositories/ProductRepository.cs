@@ -38,5 +38,10 @@ namespace MinimalAPI.Infrastructure.Repositories
         {
             await _context.SaveChangesAsync(ct);
         }
+
+        public void Remove(Product product)
+        {
+            _context.Products.Remove(product);
+        }
     }
 }

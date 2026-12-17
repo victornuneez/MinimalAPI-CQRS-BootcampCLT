@@ -8,6 +8,7 @@ using MinimalAPI.Application.Products.Queries.GetProducts;
 using MinimalAPI.Presentation.Requests;
 using MinimalAPI.Application.Products.Commands.UpdateProduct;
 using MinimalAPI.Application.Products.Commands.PatchProduct;
+using MinimalAPI.Application.Products.Commands.DeleteProduct;
 
 namespace MinimalAPI.Presentation.EndPoints
 {
@@ -91,6 +92,20 @@ namespace MinimalAPI.Presentation.EndPoints
             })
             .WithName("PatchProduct")
             .WithSummary("Actualiza parcialmente un producto");
+
+
+            group.MapDelete("/{id:int}", async Task<Results<NoContent, NotFound>> (int id, ISender sender, CancellationToken ct) =>
+            {
+                var product = await sender.Send(new DeleteProductCommand(id), ct);
+                if (product == false)
+                {
+                    return TypedResults.NotFound();
+                }
+
+                return TypedResults.NoContent();
+            })
+            .WithName("DeleteProduct")    
+            .WithSummary("Elimina un producto por su id");
 
             return app;
         }
