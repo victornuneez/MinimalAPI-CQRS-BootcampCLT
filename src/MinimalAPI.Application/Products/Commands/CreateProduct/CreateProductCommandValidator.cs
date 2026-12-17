@@ -9,13 +9,19 @@ namespace MinimalAPI.Application.Products.Commands.CreateProduct
     {
         public CreateProductCommandValidator()
         {
-            RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+            RuleFor(x => x.Name)
+                .NotEmpty().WithMessage("El nombre es obligatorio")
+                .MaximumLength(100).WithMessage("El nombre no puede superar los 100 caracteres");
 
-            RuleFor(x => x.Description).MaximumLength(500);
+            RuleFor(x => x.Description)
+                .MaximumLength(500).WithMessage("La descripción no puede superar los 500 caracteres");
 
-            RuleFor(x => x.Price).GreaterThan(0);
+            RuleFor(x => x.Price)
+                .GreaterThan(0).WithMessage("El precio debe ser mayor a cero")
+                .PrecisionScale(18, 2, true).WithMessage("El precio tiene una precisión inválida");
 
-            RuleFor(x => x.Stock).GreaterThanOrEqualTo(0);
+            RuleFor(x => x.Stock)
+                .GreaterThanOrEqualTo(0).WithMessage("El stock no puede ser negativo");
         }
     }
 }

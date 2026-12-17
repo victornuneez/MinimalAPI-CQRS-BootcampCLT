@@ -6,6 +6,9 @@ using MinimalAPI.Infrastructure.Repositories;
 using MinimalAPI.Application.Products.Commands.CreateProduct;
 using MinimalAPI.Application.Abstractions;
 using MinimalAPI.Presentation.EndPoints;
+using FluentValidation;
+using MinimalAPI.Application.Behaviors;
+using MinimalAPI.Presentation.ExceptionHandling;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -34,13 +37,21 @@ y reutilizala durante la misma peticion HTTP".
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductReadRepository, ProductReadRepository>();
 
+// Busca y registra los validadores publicos que existen dentro de Application.
+builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>(); 
 
 // Esta configuracion le indica a MediatR que busque y registre todos los handlers que contiene la capa Application.
 builder.Services.AddMediatR(cfg =>
 {
     cfg.RegisterServicesFromAssemblyContaining<CreateProductCommandHandler>();
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
 });
 
+// Registra las herramientas para generar respuestas Http de error con un formato estandarizado.
+builder.Services.AddProblemDetails();
+
+// Registra nuestro manejador en el contenedor de dependencias.
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
@@ -48,6 +59,8 @@ builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
+// Activa el componente encargado de capturar las excepciones durante el procesamiento de las peticiones y las delega GlobalExceptionHandler.
+app.UseExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())

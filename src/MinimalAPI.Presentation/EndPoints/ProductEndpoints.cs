@@ -16,7 +16,7 @@ namespace MinimalAPI.Presentation.EndPoints
     public static class ProductEndpoints
     {
         // Metodo de extension que sirve para enchufar los endpoints de Products directamente en Program.cs
-        public static async Task<IEndpointRouteBuilder> MapProductsEndpoints(this IEndpointRouteBuilder app)
+        public static IEndpointRouteBuilder MapProductsEndpoints(this IEndpointRouteBuilder app)
         {
             var group = app.MapGroup("/v1/api/products").WithTags("Products");
 
@@ -28,10 +28,12 @@ namespace MinimalAPI.Presentation.EndPoints
                 return TypedResults.CreatedAtRoute(product, "GetProductById", new { id = product.Id } );
             
             }).WithName("CreateProduct")
-            .WithSummary("Crea un Producto");
+            .WithSummary("Crea un Producto")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
-            
-         
+
+
             group.MapGet("/{id:int}", async Task<Results<Ok<ProductDto>, NotFound>>(int id, ISender sender, CancellationToken ct) => 
             {
                 var product = await sender.Send(new GetProductByIdQuery(id), ct);
@@ -45,7 +47,8 @@ namespace MinimalAPI.Presentation.EndPoints
             
             })
             .WithName("GetProductById")
-            .WithSummary("Obtiene un producto por su Id");
+            .WithSummary("Obtiene un producto por su Id")
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
 
             // ASP.NET busca el search en los parametros de consulta (Query String) al final de la URL despues del signo de interrogacion.
@@ -57,7 +60,8 @@ namespace MinimalAPI.Presentation.EndPoints
 
             })
             .WithName("GetProducts")
-            .WithSummary("Obtiene todos los productos con un filtro opcional");
+            .WithSummary("Obtiene todos los productos con un filtro opcional")
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
 
 
@@ -74,7 +78,10 @@ namespace MinimalAPI.Presentation.EndPoints
                 return TypedResults.Ok(product);
             })
             .WithName("UpdateProduct")
-            .WithSummary("Actualiza todos los datos editables de un producto");
+            .WithSummary("Actualiza todos los datos editables de un producto")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
+
 
 
 
@@ -91,7 +98,9 @@ namespace MinimalAPI.Presentation.EndPoints
                 return TypedResults.Ok(product);
             })
             .WithName("PatchProduct")
-            .WithSummary("Actualiza parcialmente un producto");
+            .WithSummary("Actualiza parcialmente un producto")
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
 
             group.MapDelete("/{id:int}", async Task<Results<NoContent, NotFound>> (int id, ISender sender, CancellationToken ct) =>
@@ -105,7 +114,8 @@ namespace MinimalAPI.Presentation.EndPoints
                 return TypedResults.NoContent();
             })
             .WithName("DeleteProduct")    
-            .WithSummary("Elimina un producto por su id");
+            .WithSummary("Elimina un producto por su id")
+            .ProducesProblem(StatusCodes.Status500InternalServerError);
 
             return app;
         }
