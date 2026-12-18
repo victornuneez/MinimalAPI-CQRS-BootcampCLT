@@ -11,6 +11,7 @@ using MinimalAPI.Presentation.ExceptionHandling;
 using MinimalAPI.Presentation.Logging;
 using Scalar.AspNetCore;
 using Serilog;
+using MinimalAPI.Application.Products;
 
 
 var builder = WebApplication.CreateBuilder(args);
@@ -60,6 +61,17 @@ y reutilizala durante la misma peticion HTTP".
  */
 builder.Services.AddScoped<IProductRepository, ProductRepository>();
 builder.Services.AddScoped<IProductReadRepository, ProductReadRepository>();
+
+var minimumStock = builder.Configuration
+    .GetValue<int>("ProductSettings:MinimumStock", 1);
+
+if (minimumStock < 0)
+{
+    throw new InvalidOperationException(
+        "El stock mínimo configurado no puede ser negativo.");
+}
+
+builder.Services.AddSingleton(new ProductSettings(minimumStock));
 
 // Busca y registra los validadores publicos que existen dentro de Application.
 builder.Services.AddValidatorsFromAssemblyContaining<CreateProductCommandValidator>(); 

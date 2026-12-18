@@ -1,0 +1,19 @@
+image:
+  repository: datalust/seq
+  tag: "2026.2"
+  pullPolicy: IfNotPresent
+
+acceptEULA: "Y"
+
+firstRunAdminPasswordSecret:
+  name: seq-admin-password-secret
+  key: password
+
+firstRunRequireAuthenticationForHttpIngestion: false
+
+service:
+  type: ClusterIP
+
+persistence:
+  enabled: true
+  size: 2Gi

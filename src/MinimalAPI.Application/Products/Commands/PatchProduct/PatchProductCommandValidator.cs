@@ -5,7 +5,7 @@ namespace MinimalAPI.Application.Products.Commands.PatchProduct;
 public class PatchProductCommandValidator
     : AbstractValidator<PatchProductCommand>
 {
-    public PatchProductCommandValidator()
+    public PatchProductCommandValidator(ProductSettings settings)
     {
         RuleFor(x => x.Id)
             .GreaterThan(0).WithMessage("El ID debe ser mayor a cero");
@@ -25,7 +25,8 @@ public class PatchProductCommandValidator
             .When(x => x.Price.HasValue);
 
         RuleFor(x => x.Stock!.Value)
-            .GreaterThanOrEqualTo(0).WithMessage("El stock no puede ser negativo")
+            .GreaterThanOrEqualTo(settings.MinimumStock)
+            .WithMessage($"El stock mínimo permitido es {settings.MinimumStock}.")
             .OverridePropertyName("Stock")
             .When(x => x.Stock.HasValue);
     }

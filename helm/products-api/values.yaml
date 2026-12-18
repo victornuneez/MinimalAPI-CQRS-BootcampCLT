@@ -1,0 +1,21 @@
+replicaCount: 1
+
+image:
+  repository: products-api
+  tag: "1.1"
+  pullPolicy: IfNotPresent
+
+containerPort: 9090
+
+service:
+  type: ClusterIP
+  port: 80
+
+config:
+  environment: Development
+  logLevel: Information
+  frameworkLogLevel: Warning
+  entityFrameworkLogLevel: Warning
+  seqUrl: "http://seq.logging.svc.cluster.local:5341"
+  minimumStock: 1
+secretName: products-api-secret

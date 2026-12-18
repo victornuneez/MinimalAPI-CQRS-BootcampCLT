@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+  name: {{ .Release.Name }}-config
+
+data:
+  ASPNETCORE_ENVIRONMENT: {{ .Values.config.environment | quote }}
+  ASPNETCORE_HTTP_PORTS: {{ .Values.containerPort | quote }}
+  Serilog__MinimumLevel__Default: {{ .Values.config.logLevel | quote }}
+  Serilog__MinimumLevel__Override__Microsoft.AspNetCore: {{ .Values.config.frameworkLogLevel | quote }}
+  Serilog__MinimumLevel__Override__Microsoft.EntityFrameworkCore: {{ .Values.config.entityFrameworkLogLevel | quote }}
+  Seq__ServerUrl: {{ .Values.config.seqUrl | quote }}
+  ProductSettings__MinimumStock: {{ .Values.config.minimumStock | quote }}

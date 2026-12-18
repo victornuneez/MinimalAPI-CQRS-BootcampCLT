@@ -7,7 +7,8 @@ namespace MinimalAPI.Application.Products.Commands.CreateProduct
 {
     public class CreateProductCommandValidator : AbstractValidator<CreateProductCommand>
     {
-        public CreateProductCommandValidator()
+
+        public CreateProductCommandValidator(ProductSettings settings)
         {
             RuleFor(x => x.Name)
                 .NotEmpty().WithMessage("El nombre es obligatorio")
@@ -21,7 +22,8 @@ namespace MinimalAPI.Application.Products.Commands.CreateProduct
                 .PrecisionScale(18, 2, true).WithMessage("El precio tiene una precisión inválida");
 
             RuleFor(x => x.Stock)
-                .GreaterThanOrEqualTo(0).WithMessage("El stock no puede ser negativo");
+                .GreaterThanOrEqualTo(settings.MinimumStock)
+                .WithMessage($"El stock mínimo permitido es {settings.MinimumStock}.");
         }
     }
 }
