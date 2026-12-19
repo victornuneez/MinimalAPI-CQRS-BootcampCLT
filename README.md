@@ -636,11 +636,3 @@ El Dockerfile utiliza un usuario sin privilegios de administrador para ejecutar 
 El manejador global de excepciones evita exponer los detalles de errores internos al cliente.
 
 El Self-hosted Runner se utiliza con fines académicos para el despliegue local. Debe mantenerse activo únicamente cuando sea necesario ejecutar trabajos de confianza.
-
-## Autor
-
-**Víctor Núñez Ayala**
-
-Proyecto académico desarrollado como parte del Bootcamp de Desarrollo de APIs con .NET de CLT.
-
-GitHub: https://github.com/victornuneez
