@@ -1,0 +1,35 @@
+name: Products API CI-CD
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    name: Integracion continua
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Configurar .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Restaurar dependencias
+        run: dotnet restore MinimalAPI-CQRS-BootcampCLT.slnx
+
+      - name: Compilar solucion
+        run: dotnet build MinimalAPI-CQRS-BootcampCLT.slnx --configuration Release --no-restore
+
+      - name: Validar Helm
+        run: helm lint ./helm/products-api
